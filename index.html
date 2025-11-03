@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banco Digital | Sistema Financeiro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00D4AA;
+            --primary-dark: #00B894;
+            --primary-light: #80E8D0;
+            --secondary: #6C63FF;
+            --accent: #FF6B6B;
+            --dark: #0F172A;
+            --darker: #020617;
+            --light: #F8FAFC;
+            --gray: #64748B;
+            --gray-dark: #334155;
+            --white: #FFFFFF;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-dark: rgba(15, 23, 42, 0.8);
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --shadow-lg: 0 35px 60px -12px rgba(0, 0, 0, 0.3);
+            --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+            --gradient-dark: linear-gradient(135deg, var(--darker), var(--dark));
+            --border-glow: 0 0 20px rgba(0, 212, 170, 0.3);
+        }
+
+        /* Variáveis para tema claro */
+        [data-theme="light"] {
+            --dark: #F8FAFC;
+            --darker: #E2E8F0;
+            --light: #0F172A;
+            --gray: #475569;
+            --gray-dark: #334155;
+            --white: #FFFFFF;
+            --glass: rgba(15, 23, 42, 0.05);
+            --glass-dark: rgba(248, 250, 252, 0.8);
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 35px 60px -12px rgba(0, 0, 0, 0.15);
+            --gradient-dark: linear-gradient(135deg, var(--darker), var(--dark));
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--gradient-dark);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .app-container { min-height: 100vh; position: relative; }
+
+        .bg-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .gradient-orbs {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+        }
+
+        .orb-1 { width: 600px; height: 600px; background: var(--primary); top: -300px; right: -200px; }
+        .orb-2 { width: 500px; height: 500px; background: var(--secondary); bottom: -250px; left: -150px; }
+        .orb-3 { width: 400px; height: 400px; background: var(--accent); top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+        /* Container de autenticação */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            background: var(--glass-dark);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+        }
+
+        .auth-header { text-align: center; margin-bottom: 2.5rem; position: relative; }
+
+        .auth-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--white);
+            box-shadow: var(--border-glow);
+        }
+
+        .auth-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--white), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-subtitle { color: var(--gray); font-size: 1rem; }
+
+        /* Botão de alternar tema no login */
+        .theme-toggle-auth {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.8rem;
+            cursor: pointer;
+            color: var(--gray);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+        }
+
+        .theme-toggle-auth:hover {
+            background: var(--glass-dark);
+            color: var(--light);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .form-group { margin-bottom: 1.8rem; position: relative; }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: var(--light);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: var(--light);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.2);
+            background: var(--glass);
+        }
+
+        .form-input::placeholder { color: var(--gray); }
+
+        /* CORREÇÃO: Background consistente para a box de senha */
+        .password-input-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 1.2rem 3.5rem 1.2rem 1.5rem;
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: var(--light);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.2);
+            background: var(--glass);
+        }
+
+        /* CORREÇÃO: Ícone centralizado verticalmente */
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+            background: rgba(0, 212, 170, 0.1);
+        }
+
+        .btn {
+            padding: 1.2rem 2rem;
+            border: none;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            text-decoration: none;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: var(--white);
+            box-shadow: var(--shadow), var(--border-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg), 0 0 30px rgba(0, 212, 170, 0.5);
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-toggle-text { color: var(--gray); margin-bottom: 1rem; }
+
+        .auth-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .auth-link:hover { color: var(--primary-light); }
+
+        .main-app { display: none; }
+
+        .header-premium {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.2rem 3rem;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .nav-premium {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo-premium { display: flex; align-items: center; gap: 1rem; }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--white);
+            box-shadow: var(--border-glow);
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--white), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-actions { display: flex; align-items: center; gap: 1.5rem; }
+
+        .user-premium { display: flex; align-items: center; gap: 1rem; }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .btn-header {
+            padding: 0.8rem 1.5rem;
+            width: auto;
+            border-radius: 12px;
+            background: var(--glass);
+            color: var(--gray);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .btn-header:hover {
+            background: var(--glass-dark);
+            color: var(--light);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-logout { 
+            color: var(--accent);
+            position: relative;
+            backdrop-filter: blur(20px);
+        }
+
+        .btn-logout::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border: 2px solid transparent;
+            border-radius: 14px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-logout:hover::before {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 107, 107, 0.15);
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+            backdrop-filter: blur(20px);
+        }
+
+        .btn-logout:active {
+            transform: scale(0.98);
+            backdrop-filter: blur(25px);
+        }
+
+        .btn-logout:active::before {
+            border-width: 3px;
+            box-shadow: 0 0 25px rgba(255, 107, 107, 0.7);
+        }
+
+        /* Botão de alternar tema */
+        .theme-toggle {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.8rem;
+            cursor: pointer;
+            color: var(--gray);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+        }
+
+        .theme-toggle:hover {
+            background: var(--glass-dark);
+            color: var(--light);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .main-content-ultra {
+            padding: 8rem 3rem 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Layout de grid para dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+            height: fit-content;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(0, 212, 170, 0.3);
+        }
+
+        .card-header-ultra {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-icon-ultra {
+            width: 70px;
+            height: 70px;
+            background: var(--gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--white);
+            box-shadow: var(--border-glow);
+        }
+
+        .card-title-ultra {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--white), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Saldo Card Especial */
+        .saldo-card-ultra {
+            grid-column: 1 / -1;
+            background: var(--gradient);
+            color: var(--white);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .saldo-card-ultra::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        .saldo-ultra {
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 1rem 0;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .saldo-info {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        /* Operações Grid */
+        .operacoes-grid-ultra {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-operacao-ultra {
+            background: var(--glass);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1rem;
+            color: var(--light);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-operacao-ultra:hover {
+            background: var(--glass-dark);
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: var(--border-glow);
+        }
+
+        .icone-operacao {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+
+        /* Transações */
+        .transacoes-list-ultra {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .transacao-item-ultra {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            background: var(--glass);
+            margin-bottom: 0.5rem;
+            border-radius: 15px;
+        }
+
+        .transacao-item-ultra:hover {
+            background: var(--glass-dark);
+            transform: translateX(10px);
+        }
+
+        .transacao-icon-ultra {
+            font-size: 1.5rem;
+            margin-right: 1.5rem;
+            width: 50px;
+            height: 50px;
+            background: var(--glass);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .transacao-info-ultra {
+            flex: 1;
+        }
+
+        .transacao-descricao-ultra {
+            font-weight: 600;
+            color: var(--light);
+            font-size: 1.1rem;
+        }
+
+        .transacao-data-ultra {
+            font-size: 0.9em;
+            color: var(--gray);
+            margin-top: 0.3rem;
+        }
+
+        .transacao-valor-ultra {
+            font-weight: bold;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .transacao-valor-ultra.deposito {
+            color: #00D4AA;
+        }
+
+        .transacao-valor-ultra.saque {
+            color: #FF6B6B;
+        }
+
+        .transacao-valor-ultra.transferencia {
+            color: #6C63FF;
+        }
+
+        /* Filtros */
+        .filtros-transacoes {
+            margin-top: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filtros-transacoes .btn {
+            padding: 0.8rem 1.5rem;
+            font-size: 0.9rem;
+            background: var(--glass);
+            color: var(--gray);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: auto;
+        }
+
+        .filtros-transacoes .btn:hover {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        /* Modal para operações */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: var(--glass-dark);
+            margin: 10% auto;
+            padding: 3rem;
+            border-radius: 30px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-lg);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close {
+            position: absolute;
+            right: 25px;
+            top: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--gray);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            color: var(--accent);
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .modal-actions .btn {
+            width: auto;
+            min-width: 120px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1rem;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            background: rgba(0, 212, 170, 0.1);
+        }
+
+        .tab::after {
+            content: '';
+            position: absolute;
+            bottom: -1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: var(--gradient);
+            transition: width 0.3s ease;
+        }
+
+        .tab.active::after { width: 100%; }
+
+        .tab-content { display: none; }
+
+        .tab-content.active { display: block; }
+
+        /* Estatísticas */
+        .estatisticas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .estatistica-card {
+            background: var(--glass);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .estatistica-valor {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .estatistica-label {
+            color: var(--gray);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in-up { animation: fadeInUp 0.6s ease; }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            color: var(--white);
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            z-index: 10000;
+            animation: fadeInUp 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            max-width: 400px;
+        }
+
+        .notification.success { background: var(--primary); }
+        .notification.error { background: var(--accent); }
+        .notification.info { background: var(--secondary); }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .auth-container { padding: 1rem; }
+            .auth-card { padding: 2rem; }
+            .header-premium { padding: 1rem 1.5rem; }
+            .main-content-ultra { padding: 7rem 1.5rem 1.5rem; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .saldo-card-ultra { grid-column: 1; }
+            .operacoes-grid-ultra { grid-template-columns: repeat(2, 1fr); }
+            .tabs { flex-direction: column; gap: 0.5rem; }
+            .modal-content { padding: 2rem; margin: 5% auto; width: 95%; }
+            .nav-premium { flex-direction: column; gap: 1rem; }
+            .nav-actions { flex-direction: column; width: 100%; }
+            .btn-header { width: 100%; text-align: center; }
+            .user-premium { width: 100%; justify-content: center; }
+            .filtros-transacoes { flex-direction: column; }
+            .modal-actions { flex-direction: column; }
+        }
+
+        @media (max-width: 480px) {
+            .auth-card { padding: 1.5rem; }
+            .main-content-ultra { padding: 6rem 1rem 1rem; }
+            .glass-card { padding: 1.5rem; }
+            .card-title-ultra { font-size: 1.5rem; }
+            .card-icon-ultra { width: 50px; height: 50px; font-size: 1.5rem; }
+            .saldo-ultra { font-size: 2.5rem; }
+            .operacoes-grid-ultra { grid-template-columns: 1fr; }
+            .tabs { flex-direction: column; gap: 0.5rem; }
+            .tab { padding: 0.8rem 1rem; width: 100%; text-align: center; }
+            .transacao-item-ultra { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="bg-effects">
+            <div class="gradient-orbs orb-1"></div>
+            <div class="gradient-orbs orb-2"></div>
+            <div class="gradient-orbs orb-3"></div>
+        </div>
+
+        <!-- Tela de Login/Cadastro -->
+        <div class="auth-container" id="authContainer">
+            <div class="auth-card fade-in-up">
+                <div id="loginForm">
+                    <div class="auth-header">
+                        <button class="theme-toggle-auth" id="themeToggleAuth" title="Alternar tema">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <div class="auth-logo">
+                            <div class="auth-logo-icon">
+                                <i class="fas fa-piggy-bank"></i>
+                            </div>
+                        </div>
+                        <h1 class="auth-title">Banco Digital</h1>
+                        <p class="auth-subtitle">Sua solução financeira completa</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">E-MAIL</label>
+                        <input type="email" class="form-input" id="login-email" placeholder="seu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">SENHA</label>
+                        <div class="password-input-container">
+                            <input type="password" class="password-input" id="login-senha" placeholder="••••••••">
+                            <button type="button" class="password-toggle" id="loginPasswordToggle">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="login()">
+                        <i class="fas fa-lock-open"></i> Entrar
+                    </button>
+                    <div class="auth-toggle">
+                        <p class="auth-toggle-text">Novo no banco?</p>
+                        <a href="#" class="auth-link" onclick="showRegisterForm()">
+                            <i class="fas fa-user-plus"></i> Criar Conta
+                        </a>
+                    </div>
+                </div>
+
+                <div id="registerForm" style="display: none;">
+                    <div class="auth-header">
+                        <button class="theme-toggle-auth" id="themeToggleAuthRegister" title="Alternar tema">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <div class="auth-logo">
+                            <div class="auth-logo-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                        </div>
+                        <h1 class="auth-title">CRIAR CONTA</h1>
+                        <p class="auth-subtitle">Junte-se ao Banco Digital</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">NOME COMPLETO</label>
+                        <input type="text" class="form-input" id="cadastro-nome" placeholder="Seu nome completo">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">E-MAIL</label>
+                        <input type="email" class="form-input" id="cadastro-email" placeholder="seu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">SENHA</label>
+                        <div class="password-input-container">
+                            <input type="password" class="password-input" id="cadastro-senha" placeholder="Crie uma senha segura">
+                            <button type="button" class="password-toggle" id="regPasswordToggle">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="register()">
+                        <i class="fas fa-shield-alt"></i> Criar Conta
+                    </button>
+                    <div class="auth-toggle">
+                        <p class="auth-toggle-text">Já tem uma conta?</p>
+                        <a href="#" class="auth-link" onclick="showLoginForm()">
+                            <i class="fas fa-arrow-left"></i> Voltar para o Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aplicação Principal -->
+        <div class="main-app" id="mainApp">
+            <header class="header-premium">
+                <nav class="nav-premium">
+                    <div class="logo-premium">
+                        <div class="logo-icon">
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                        <div class="logo-text">Banco Digital</div>
+                    </div>
+                    <div class="nav-actions">
+                        <button class="theme-toggle" id="themeToggle" title="Alternar tema">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <div class="user-premium">
+                            <div class="user-avatar" id="userAvatar">U</div>
+                            <div>
+                                <div style="font-weight: 600;" id="userName">Utilizador</div>
+                                <div style="font-size: 0.8rem; color: var(--gray);">Conta Premium</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-header btn-logout" onclick="sair()">
+                            <i class="fas fa-sign-out-alt"></i> Sair
+                        </button>
+                    </div>
+                </nav>
+            </header>
+
+            <main class="main-content-ultra">
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('dashboard', this)">
+                        <i class="fas fa-home"></i> Dashboard
+                    </button>
+                    <button class="tab" onclick="showTab('operacoes', this)">
+                        <i class="fas fa-exchange-alt"></i> Operações
+                    </button>
+                    <button class="tab" onclick="showTab('extrato', this)">
+                        <i class="fas fa-history"></i> Extrato
+                    </button>
+                </div>
+
+                <!-- Dashboard -->
+                <div class="tab-content active" id="dashboardTab">
+                    <div class="dashboard-grid">
+                        <div class="glass-card saldo-card-ultra fade-in-up">
+                            <div class="card-header-ultra">
+                                <div class="card-icon-ultra">
+                                    <i class="fas fa-wallet"></i>
+                                </div>
+                                <h2 class="card-title-ultra">Saldo Disponível</h2>
+                            </div>
+                            <p class="saldo-ultra" id="saldo">R$ 0,00</p>
+                            <div class="saldo-info">
+                                <small>Última atualização: <span id="ultimaAtualizacao">Agora</span></small>
+                            </div>
+                        </div>
+
+                        <div class="glass-card fade-in-up">
+                            <div class="card-header-ultra">
+                                <div class="card-icon-ultra">
+                                    <i class="fas fa-rocket"></i>
+                                </div>
+                                <h2 class="card-title-ultra">Operações Rápidas</h2>
+                            </div>
+                            <div class="operacoes-grid-ultra">
+                                <button class="btn-operacao-ultra" onclick="mostrarModal('deposito')">
+                                    <div class="icone-operacao">📥</div>
+                                    <span>Depósito</span>
+                                </button>
+                                <button class="btn-operacao-ultra" onclick="mostrarModal('saque')">
+                                    <div class="icone-operacao">📤</div>
+                                    <span>Saque</span>
+                                </button>
+                                <button class="btn-operacao-ultra" onclick="mostrarModal('transferencia')">
+                                    <div class="icone-operacao">🔄</div>
+                                    <span>Transferir</span>
+                                </button>
+                                <button class="btn-operacao-ultra" onclick="carregarTransacoes()">
+                                    <div class="icone-operacao">📊</div>
+                                    <span>Extrato</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass-card fade-in-up">
+                            <div class="card-header-ultra">
+                                <div class="card-icon-ultra">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <h2 class="card-title-ultra">Estatísticas</h2>
+                            </div>
+                            <div class="estatisticas-grid">
+                                <div class="estatistica-card">
+                                    <div class="estatistica-valor" id="totalDepositado">R$ 0</div>
+                                    <div class="estatistica-label">Total Depositado</div>
+                                </div>
+                                <div class="estatistica-card">
+                                    <div class="estatistica-valor" id="totalSacado">R$ 0</div>
+                                    <div class="estatistica-label">Total Sacado</div>
+                                </div>
+                                <div class="estatistica-card">
+                                    <div class="estatistica-valor" id="totalTransferencias">0</div>
+                                    <div class="estatistica-label">Transferências</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Operações -->
+                <div class="tab-content" id="operacoesTab">
+                    <div class="glass-card fade-in-up">
+                        <div class="card-header-ultra">
+                            <div class="card-icon-ultra">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <h2 class="card-title-ultra">Realizar Operação</h2>
+                        </div>
+                        <div class="operacoes-grid-ultra">
+                            <button class="btn-operacao-ultra" onclick="mostrarModal('deposito')">
+                                <div class="icone-operacao" style="color: #00D4AA;">📥</div>
+                                <span>Depósito</span>
+                                <small style="color: var(--gray);">Adicionar fundos</small>
+                            </button>
+                            <button class="btn-operacao-ultra" onclick="mostrarModal('saque')">
+                                <div class="icone-operacao" style="color: #FF6B6B;">📤</div>
+                                <span>Saque</span>
+                                <small style="color: var(--gray);">Retirar fundos</small>
+                            </button>
+                            <button class="btn-operacao-ultra" onclick="mostrarModal('transferencia')">
+                                <div class="icone-operacao" style="color: #6C63FF;">🔄</div>
+                                <span>Transferência</span>
+                                <small style="color: var(--gray);">Enviar para outros</small>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Extrato -->
+                <div class="tab-content" id="extratoTab">
+                    <div class="glass-card fade-in-up">
+                        <div class="card-header-ultra">
+                            <div class="card-icon-ultra">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <h2 class="card-title-ultra">Extrato Completo</h2>
+                        </div>
+                        
+                        <div class="filtros-transacoes">
+                            <button class="btn" onclick="filtrarTransacoes('todos')">Todos</button>
+                            <button class="btn" onclick="filtrarTransacoes('deposito')">Depósitos</button>
+                            <button class="btn" onclick="filtrarTransacoes('saque')">Saques</button>
+                            <button class="btn" onclick="filtrarTransacoes('transferencia')">Transferências</button>
+                        </div>
+
+                        <div class="transacoes-list-ultra" id="transacoes">
+                            <div style="text-align: center; padding: 3rem; color: var(--gray);">
+                                <i class="fas fa-clock" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                                <p>Carregando transações...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Modal para Operações -->
+        <div id="modal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="fecharModal()">&times;</span>
+                <h2 id="modalTitulo" style="margin-bottom: 2rem;">Operação</h2>
+                <form id="operacaoForm">
+                    <div class="form-group" id="campoDestinatario" style="display: none;">
+                        <label class="form-label">E-MAIL DO DESTINATÁRIO</label>
+                        <input type="email" class="form-input" id="destinatario" placeholder="destinatario@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">VALOR (R$)</label>
+                        <input type="number" class="form-input" id="valor" step="0.01" min="0.01" placeholder="0,00" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">DESCRIÇÃO (OPCIONAL)</label>
+                        <input type="text" class="form-input" id="descricao" placeholder="Ex: Depósito via app">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-header" onclick="fecharModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" id="btnConfirmar">Confirmar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let operacaoAtual = '';
+        let token = localStorage.getItem('token');
+        let todasTransacoes = [];
+        let usuarioAtual = null;
+
+        // --- Funções de Tema ---
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcons(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcons(newTheme);
+        }
+
+        function updateThemeIcons(theme) {
+            const themeToggle = document.getElementById('themeToggle');
+            const themeToggleAuth = document.getElementById('themeToggleAuth');
+            const themeToggleAuthRegister = document.getElementById('themeToggleAuthRegister');
+            const icon = theme === 'dark' ? 'fa-moon' : 'fa-sun';
+            if (themeToggle) themeToggle.innerHTML = `<i class="fas ${icon}"></i>`;
+            if (themeToggleAuth) themeToggleAuth.innerHTML = `<i class="fas ${icon}"></i>`;
+            if (themeToggleAuthRegister) themeToggleAuthRegister.innerHTML = `<i class="fas ${icon}"></i>`;
+        }
+
+        // --- Funções de Autenticação ---
+        async function login() {
+            const email = document.getElementById('login-email').value;
+            const senha = document.getElementById('login-senha').value;
+            
+            if (!email || !senha) {
+                showNotification('Por favor, preencha todos os campos.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, senha })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    token = data.access_token;
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user_id', data.user_id);
+                    localStorage.setItem('nome', data.nome);
+                    
+                    usuarioAtual = data.nome;
+                    document.getElementById('userName').textContent = data.nome;
+                    document.getElementById('userAvatar').textContent = data.nome.charAt(0).toUpperCase();
+                    
+                    document.getElementById('authContainer').style.display = 'none';
+                    document.getElementById('mainApp').style.display = 'block';
+                    
+                    showNotification('Login realizado com sucesso!', 'success');
+                    carregarDadosUsuario();
+                    carregarTransacoes();
+                } else {
+                    showNotification('Erro no login. Verifique suas credenciais.', 'error');
+                }
+            } catch (error) {
+                showNotification('Erro ao fazer login.', 'error');
+            }
+        }
+
+        async function register() {
+            const nome = document.getElementById('cadastro-nome').value;
+            const email = document.getElementById('cadastro-email').value;
+            const senha = document.getElementById('cadastro-senha').value;
+            
+            if (!nome || !email || !senha) {
+                showNotification('Por favor, complete todos os campos.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/cadastro', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ nome, email, senha })
+                });
+                
+                if (response.ok) {
+                    showNotification('Cadastro realizado com sucesso!', 'success');
+                    showLoginForm();
+                    document.getElementById('cadastro-nome').value = '';
+                    document.getElementById('cadastro-email').value = '';
+                    document.getElementById('cadastro-senha').value = '';
+                } else {
+                    showNotification('Erro no cadastro. Tente novamente.', 'error');
+                }
+            } catch (error) {
+                showNotification('Erro ao cadastrar.', 'error');
+            }
+        }
+
+        function showLoginForm() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+        }
+
+        function showRegisterForm() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        function sair() {
+            localStorage.clear();
+            token = null;
+            usuarioAtual = null;
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+            showNotification('Logout realizado com sucesso!', 'success');
+        }
+
+        // --- Funções de Navegação ---
+        function showTab(tabName, element) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            element.classList.add('active');
+            
+            if (tabName === 'extrato') {
+                carregarTransacoes();
+            }
+        }
+
+        // --- Funções de Dados ---
+        async function carregarDadosUsuario() {
+            if (!token) return;
+            
+            try {
+                const response = await fetch('/api/usuario', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const usuario = await response.json();
+                    document.getElementById('userName').textContent = usuario.nome;
+                    document.getElementById('userAvatar').textContent = usuario.nome.charAt(0).toUpperCase();
+                    
+                    const saldoFormatado = new Intl.NumberFormat('pt-BR', {
+                        style: 'currency',
+                        currency: 'BRL'
+                    }).format(usuario.saldo);
+                    
+                    document.getElementById('saldo').textContent = saldoFormatado;
+                    document.getElementById('ultimaAtualizacao').textContent = new Date().toLocaleTimeString('pt-BR');
+                    
+                } else {
+                    sair();
+                }
+            } catch (error) {
+                console.error('Erro ao carregar dados:', error);
+            }
+        }
+
+        async function carregarTransacoes() {
+            if (!token) return;
+            
+            try {
+                const response = await fetch('/api/transacoes', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    todasTransacoes = data.transacoes;
+                    exibirTransacoes(todasTransacoes);
+                    calcularEstatisticas(todasTransacoes);
+                }
+            } catch (error) {
+                console.error('Erro ao carregar transações:', error);
+                document.getElementById('transacoes').innerHTML = '<div style="text-align: center; padding: 3rem; color: var(--gray);">Erro ao carregar transações.</div>';
+            }
+        }
+
+        function exibirTransacoes(transacoes) {
+            const transacoesDiv = document.getElementById('transacoes');
+            
+            if (transacoes.length === 0) {
+                transacoesDiv.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; color: var(--gray);">
+                        <i class="fas fa-receipt" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>Nenhuma transação realizada.</p>
+                    </div>`;
+                return;
+            }
+            
+            transacoesDiv.innerHTML = transacoes.map(transacao => {
+                const valorFormatado = new Intl.NumberFormat('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL'
+                }).format(Math.abs(transacao.valor));
+                
+                const icones = {
+                    'deposito': '📥',
+                    'saque': '📤', 
+                    'transferencia': '🔄'
+                };
+                
+                let sinal = '';
+                let corClasse = '';
+                
+                if (transacao.tipo === 'deposito') {
+                    sinal = '+';
+                    corClasse = 'deposito';
+                } else if (transacao.tipo === 'saque') {
+                    sinal = '-';
+                    corClasse = 'saque';
+                } else {
+                    if (transacao.descricao.includes('para')) {
+                        sinal = '-';
+                        corClasse = 'saque';
+                    } else {
+                        sinal = '+';
+                        corClasse = 'deposito';
+                    }
+                }
+                
+                return `
+                    <div class="transacao-item-ultra fade-in-up">
+                        <div class="transacao-icon-ultra">
+                            ${icones[transacao.tipo] || '💳'}
+                        </div>
+                        <div class="transacao-info-ultra">
+                            <div class="transacao-descricao-ultra">${transacao.descricao}</div>
+                            <div class="transacao-data-ultra">${new Date(transacao.created_at).toLocaleString('pt-BR')}</div>
+                        </div>
+                        <div class="transacao-valor-ultra ${corClasse}">
+                            ${sinal}${valorFormatado}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filtrarTransacoes(tipo) {
+            if (tipo === 'todos') {
+                exibirTransacoes(todasTransacoes);
+            } else {
+                const transacoesFiltradas = todasTransacoes.filter(t => t.tipo === tipo);
+                exibirTransacoes(transacoesFiltradas);
+            }
+        }
+
+        function calcularEstatisticas(transacoes) {
+            let totalDepositado = 0;
+            let totalSacado = 0;
+            let totalTransferenciasEnviadas = 0;
+            let totalTransferenciasRecebidas = 0;
+
+            transacoes.forEach(transacao => {
+                if (transacao.tipo === 'deposito') {
+                    totalDepositado += transacao.valor;
+                } else if (transacao.tipo === 'saque') {
+                    totalSacado += transacao.valor;
+                } else if (transacao.tipo === 'transferencia') {
+                    if (transacao.descricao.includes('para')) {
+                        totalTransferenciasEnviadas++;
+                    } else {
+                        totalTransferenciasRecebidas++;
+                    }
+                }
+            });
+
+            document.getElementById('totalDepositado').textContent = 
+                new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(totalDepositado);
+            
+            document.getElementById('totalSacado').textContent = 
+                new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(totalSacado);
+            
+            document.getElementById('totalTransferencias').textContent = 
+                totalTransferenciasEnviadas + totalTransferenciasRecebidas;
+        }
+
+        // --- Funções do Modal ---
+        function mostrarModal(operacao) {
+            operacaoAtual = operacao;
+            const modal = document.getElementById('modal');
+            const titulo = document.getElementById('modalTitulo');
+            const campoDestinatario = document.getElementById('campoDestinatario');
+            const btnConfirmar = document.getElementById('btnConfirmar');
+            
+            switch(operacao) {
+                case 'deposito':
+                    titulo.textContent = '📥 Realizar Depósito';
+                    campoDestinatario.style.display = 'none';
+                    btnConfirmar.textContent = 'Depositar';
+                    btnConfirmar.className = 'btn btn-primary';
+                    break;
+                case 'saque':
+                    titulo.textContent = '📤 Realizar Saque';
+                    campoDestinatario.style.display = 'none';
+                    btnConfirmar.textContent = 'Sacar';
+                    btnConfirmar.className = 'btn btn-primary';
+                    break;
+                case 'transferencia':
+                    titulo.textContent = '🔄 Realizar Transferência';
+                    campoDestinatario.style.display = 'block';
+                    btnConfirmar.textContent = 'Transferir';
+                    btnConfirmar.className = 'btn btn-primary';
+                    break;
+            }
+            
+            modal.style.display = 'block';
+            document.getElementById('operacaoForm').reset();
+        }
+
+        function fecharModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        // Submeter operação
+        document.getElementById('operacaoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const valor = parseFloat(document.getElementById('valor').value);
+            const descricao = document.getElementById('descricao').value;
+            
+            if (!valor || valor <= 0) {
+                showNotification('Por favor, insira um valor válido.', 'error');
+                return;
+            }
+            
+            let endpoint = '';
+            let body = {};
+            
+            switch(operacaoAtual) {
+                case 'deposito':
+                    endpoint = '/api/deposito';
+                    body = { valor, descricao: descricao || 'Depósito via app' };
+                    break;
+                case 'saque':
+                    endpoint = '/api/saque';
+                    body = { valor, descricao: descricao || 'Saque via app' };
+                    break;
+                case 'transferencia':
+                    const destinatario = document.getElementById('destinatario').value;
+                    if (!destinatario) {
+                        showNotification('Por favor, informe o e-mail do destinatário.', 'error');
+                        return;
+                    }
+                    endpoint = '/api/transferencia';
+                    body = { 
+                        email_destinatario: destinatario, 
+                        valor, 
+                        descricao: descricao || 'Transferência via app' 
+                    };
+                    break;
+            }
+            
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(body)
+                });
+                
+                if (response.ok) {
+                    showNotification('✅ Operação realizada com sucesso!', 'success');
+                    fecharModal();
+                    carregarDadosUsuario();
+                    carregarTransacoes();
+                } else {
+                    const error = await response.json();
+                    showNotification('❌ ' + (error.detail || 'Erro ao realizar operação.'), 'error');
+                }
+            } catch (error) {
+                showNotification('❌ Erro ao realizar operação.', 'error');
+            }
+        });
+
+        // --- Funções de Utilidade ---
+        function showNotification(message, type) {
+            const existingNotifications = document.querySelectorAll(`.notification.${type}`);
+            existingNotifications.forEach(notif => notif.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `<i class="fas fa-${getNotificationIcon(type)}"></i> ${message}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s ease-out';
+                setTimeout(() => { notification.remove(); }, 500);
+            }, 3500);
+        }
+
+        function getNotificationIcon(type) {
+            const icons = { success: 'check-circle', error: 'exclamation-triangle', info: 'info-circle' };
+            return icons[type] || 'info-circle';
+        }
+
+        function setupPasswordToggle() {
+            const loginToggle = document.getElementById('loginPasswordToggle');
+            const loginPassword = document.getElementById('login-senha');
+            const regToggle = document.getElementById('regPasswordToggle');
+            const regPassword = document.getElementById('cadastro-senha');
+            
+            if (loginToggle && loginPassword) {
+                loginToggle.addEventListener('click', function() {
+                    const type = loginPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+                    loginPassword.setAttribute('type', type);
+                    this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+                });
+            }
+            
+            if (regToggle && regPassword) {
+                regToggle.addEventListener('click', function() {
+                    const type = regPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+                    regPassword.setAttribute('type', type);
+                    this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+                });
+            }
+        }
+
+        // --- Inicialização ---
+        document.addEventListener('DOMContentLoaded', function() {
+            setupPasswordToggle();
+            initializeTheme();
+
+            // Eventos do tema
+            const themeToggle = document.getElementById('themeToggle');
+            const themeToggleAuth = document.getElementById('themeToggleAuth');
+            const themeToggleAuthRegister = document.getElementById('themeToggleAuthRegister');
+            
+            if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
+            if (themeToggleAuth) themeToggleAuth.addEventListener('click', toggleTheme);
+            if (themeToggleAuthRegister) themeToggleAuthRegister.addEventListener('click', toggleTheme);
+
+            // Verificar se já está logado
+            const storedToken = localStorage.getItem('token');
+            const storedNome = localStorage.getItem('nome');
+            
+            if (storedToken && storedNome) {
+                token = storedToken;
+                usuarioAtual = storedNome;
+                document.getElementById('userName').textContent = storedNome;
+                document.getElementById('userAvatar').textContent = storedNome.charAt(0).toUpperCase();
+                document.getElementById('authContainer').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                carregarDadosUsuario();
+                carregarTransacoes();
+            }
+
+            // Fechar modal ao clicar fora
+            window.onclick = function(event) {
+                const modal = document.getElementById('modal');
+                if (event.target === modal) {
+                    fecharModal();
+                }
+            }
+
+            // Atualizar dados a cada 30 segundos
+            setInterval(() => {
+                if (token) {
+                    carregarDadosUsuario();
+                }
+            }, 30000);
+        });
+    </script>
+</body>
+</html>
